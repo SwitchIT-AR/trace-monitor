@@ -13,6 +13,10 @@ public record TargetSummaryDto(
     double? VerifiedLon,
     string? VerifiedAddress);
 
+/// <summary>Active target handed to a remote agent via GET /api/ingest/targets. Matches the
+/// agent's own TargetDto; deliberately omits the user-facing/verified fields of TargetSummaryDto.</summary>
+public record AgentTargetDto(int Id, string Name, string Provider, string DestinationHost);
+
 public record OfficeLocationDto(double Lat, double Lon, string Address);
 
 public record HopDto(

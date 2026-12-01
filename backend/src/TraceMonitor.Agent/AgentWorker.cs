@@ -46,7 +46,7 @@ public class AgentWorker(
     {
         var client = httpClientFactory.CreateClient("central-api");
 
-        var targets = await client.GetFromJsonAsync<List<TargetDto>>("api/targets", JsonOptions, ct) ?? [];
+        var targets = await client.GetFromJsonAsync<List<TargetDto>>("api/ingest/targets", JsonOptions, ct) ?? [];
         if (targets.Count == 0)
         {
             logger.LogWarning("El backend central no devolvio ningun target activo");
