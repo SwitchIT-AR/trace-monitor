@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TraceMonitor.Api.Contracts;
 using TraceMonitor.Core.Models;
 using TraceMonitor.Core.Services;
@@ -46,6 +47,26 @@ public class IngestController(
             await geoIp.ResolveAsync(ips, ct);
 
         return NoContent();
+    }
+
+    /// <summary>
+    /// Active targets for a remote agent to probe, authenticated by the same X-Agent-Key as
+    /// POST traces. The user-facing GET /api/targets is RBAC-scoped per logged-in user (and so
+    /// returns 401 to an agent, which has no user session); agents probe every active target,
+    /// so this returns the full active set.
+    /// </summary>
+    [HttpGet("targets")]
+    public async Task<ActionResult<IReadOnlyList<AgentTargetDto>>> GetTargets(CancellationToken ct)
+    {
+        var apiKey = Request.Headers["X-Agent-Key"].FirstOrDefault();
+        var agent = await authenticator.AuthenticateAsync(apiKey, ct);
+        if (agent is null)
+            return Unauthorized();
+
+        return await db.Targets
+            .Where(t => t.IsActive)
+            .Select(t => new AgentTargetDto(t.Id, t.Name, t.Provider, t.DestinationHost))
+            .ToListAsync(ct);
     }
 
     /// <summary>
