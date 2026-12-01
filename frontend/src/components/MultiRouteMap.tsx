@@ -13,9 +13,12 @@ L.Icon.Default.mergeOptions({
 })
 
 // Free, no-API-key dark basemap so the map matches the rest of the dark UI.
-const DARK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+// CARTO's basemaps started requiring an API key (tiles come back stamped "API KEY
+// REQUIRED"), so this uses Esri's keyless World Dark Gray Base. Note the {z}/{y}/{x}
+// tile order and that there is no {s} subdomain or {r} retina token.
+const DARK_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
 const DARK_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 export type MapRoute = {
   id: string
